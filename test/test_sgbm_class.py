@@ -1,12 +1,16 @@
+from pathlib import Path
+
 import cv2
 import numpy as np
 
 import stereosgbm
 
+TEST_IMG_DIR = Path(__file__).resolve().parent / "test-imgs"
+
 
 def test_sgbm_bgr():
-    bgrL = cv2.imread("../test/test-imgs/left/left_motorcycle.png")
-    bgrR = cv2.imread("../test/test-imgs/right/right_motorcycle.png")
+    bgrL = cv2.imread(str(TEST_IMG_DIR / "left" / "left_motorcycle.png"))
+    bgrR = cv2.imread(str(TEST_IMG_DIR / "right" / "right_motorcycle.png"))
 
     window_size = 3
     min_disp = 0
@@ -29,8 +33,8 @@ def test_sgbm_bgr():
 
 
 def test_sgbm_gray():
-    grayL = cv2.imread("../test/test-imgs/left/left_motorcycle.png", cv2.IMREAD_GRAYSCALE)
-    grayR = cv2.imread("../test/test-imgs/right/right_motorcycle.png", cv2.IMREAD_GRAYSCALE)
+    grayL = cv2.imread(str(TEST_IMG_DIR / "left" / "left_motorcycle.png"), cv2.IMREAD_GRAYSCALE)
+    grayR = cv2.imread(str(TEST_IMG_DIR / "right" / "right_motorcycle.png"), cv2.IMREAD_GRAYSCALE)
 
     window_size = 3
     min_disp = 0
