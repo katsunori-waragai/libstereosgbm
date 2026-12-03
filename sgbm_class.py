@@ -31,7 +31,7 @@ if __name__ == "__main__":
     min_disp = 0
     max_disp = args.max_disp
     outdir = Path(args.output_directory)
-    outdir.mkdir(exist_ok=True)
+    outdir.mkdir(exist_ok=True, parents=True)
 
     disparity_calculator = stereosgbm.DisparityCalculator(
         window_size=window_size, min_disp=min_disp, max_disp=max_disp

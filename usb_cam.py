@@ -6,7 +6,6 @@ import argparse
 
 import cv2
 import numpy as np
-import torch
 
 import stereosgbm
 
@@ -63,49 +62,48 @@ if __name__ == "__main__":
     print(f"{expected_height=}, {expected_width=}")
     scaled_baseline = stereo_camera.scaled_baseline()  # [mm]
 
-    with torch.no_grad():
-        while True:
-            _, frame = cap.read()
-            frame = cv2.resize(frame, (2 * expected_width, expected_height))
-            assert frame.shape[0] == expected_height
-            assert frame.shape[1] == 2 * expected_width
-            H, W = frame.shape[:2]
-            half_W = W // 2
-            left = frame[:, :half_W, :]
-            right = frame[:, half_W:, :]
+    while True:
+        _, frame = cap.read()
+        frame = cv2.resize(frame, (2 * expected_width, expected_height))
+        assert frame.shape[0] == expected_height
+        assert frame.shape[1] == 2 * expected_width
+        H, W = frame.shape[:2]
+        half_W = W // 2
+        left = frame[:, :half_W, :]
+        right = frame[:, half_W:, :]
 
-            shape = left.shape[:2]
-            cv2.imshow(f"left and right {shape}", resize_by_rate(frame, view_size_rate))
+        shape = left.shape[:2]
+        cv2.imshow(f"left and right {shape}", resize_by_rate(frame, view_size_rate))
 
-            if calc_disparity:
-                disparity = disparity_calculator.predict(left.copy(), right.copy())
-                assert disparity.shape[:2] == left.shape[:2]
-                disp = np.round(disparity * 256).astype(np.uint16)
-                colored = cv2.applyColorMap(cv2.convertScaleAbs(disp, alpha=0.01), cv2.COLORMAP_JET)
-                cv2.imshow("IGEV", resize_by_rate(colored, view_size_rate))
-                if normal:
-                    normal_bgr = converter.convert(disp)
-                    cv2.imshow("normal", resize_by_rate(normal_bgr, view_size_rate))
+        if calc_disparity:
+            disparity = disparity_calculator.predict(left.copy(), right.copy())
+            assert disparity.shape[:2] == left.shape[:2]
+            disp = np.round(disparity * 256).astype(np.uint16)
+            colored = cv2.applyColorMap(cv2.convertScaleAbs(disp, alpha=0.01), cv2.COLORMAP_JET)
+            cv2.imshow("IGEV", resize_by_rate(colored, view_size_rate))
+            if normal:
+                normal_bgr = converter.convert(disp)
+                cv2.imshow("normal", resize_by_rate(normal_bgr, view_size_rate))
 
-                if reproject:
-                    stereo_camera.pcd = stereo_camera.generate_point_cloud(disparity, left.copy())
-                    baseline = 120.0
-                    if axis == 0:
-                        tvec = np.array((-baseline, 0.0, 0.0))
-                    elif axis == 1:
-                        tvec = np.array((0.0, baseline, 0.0))
-                    elif axis == 2:
-                        tvec = np.array((0.0, 0.0, -baseline))
+            if reproject:
+                stereo_camera.pcd = stereo_camera.generate_point_cloud(disparity, left.copy())
+                baseline = 120.0
+                if axis == 0:
+                    tvec = np.array((-baseline, 0.0, 0.0))
+                elif axis == 1:
+                    tvec = np.array((0.0, baseline, 0.0))
+                elif axis == 2:
+                    tvec = np.array((0.0, 0.0, -baseline))
 
-                    tvec = gen_tvec(scaled_shift=scaled_baseline, axis=axis)
-                    extrinsics = as_extrinsics(tvec)
-                    projected = stereo_camera.project_to_rgbd_image(extrinsics=extrinsics)
-                    reprojected_image = np.asarray(projected.color.to_legacy())
+                tvec = gen_tvec(scaled_shift=scaled_baseline, axis=axis)
+                extrinsics = as_extrinsics(tvec)
+                projected = stereo_camera.project_to_rgbd_image(extrinsics=extrinsics)
+                reprojected_image = np.asarray(projected.color.to_legacy())
 
-                    # reprojected_image = disparity_view.reproject_from_left_and_disparity(
-                    #     left, disparity, camera_matrix, baseline=baseline, tvec=tvec
-                    # )
-                    cv2.imshow("reprojected", resize_by_rate(reprojected_image, view_size_rate))
-            key = cv2.waitKey(100)
-            if key == ord("q"):
-                exit()
+                # reprojected_image = disparity_view.reproject_from_left_and_disparity(
+                #     left, disparity, camera_matrix, baseline=baseline, tvec=tvec
+                # )
+                cv2.imshow("reprojected", resize_by_rate(reprojected_image, view_size_rate))
+        key = cv2.waitKey(100)
+        if key == ord("q"):
+            exit()

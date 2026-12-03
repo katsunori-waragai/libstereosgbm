@@ -30,7 +30,7 @@ if __name__ == "__main__":
     min_disp = 0
     max_disp = args.max_disp
     outdir = Path(args.output_directory)
-    outdir.mkdir(exist_ok=True)
+    outdir.mkdir(exist_ok=True, parents=True)
 
     left_imgs = sorted(glob.glob(args.left_imgs, recursive=True))
     right_imgs = sorted(glob.glob(args.right_imgs, recursive=True))
